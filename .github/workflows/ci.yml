@@ -19,4 +19,12 @@ jobs:
       - run: npm run build
         working-directory: web
   # TODO(milestone 6): shader compile job (glslang -> SPIR-V -> naga -> WGSL)
-  # TODO(milestone 2): nvcc compile-only job with the CUDA toolkit container
+  cuda-compile:
+    # Compile-only: GitHub runners have no GPU, so GPU tests are built but not run.
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:12.6.2-devel-ubuntu24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update && apt-get install -y cmake g++ make
+      - run: cmake -S . -B build -DHYDRO_BUILD_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j

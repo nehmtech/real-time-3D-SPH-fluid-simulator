@@ -1,6 +1,6 @@
 # hydro_core: renderer-independent simulation core (CPU reference lives here;
 # CUDA backend is added in Milestone 2 behind HYDRO_BUILD_CUDA).
-add_library(hydro_core src/config.cpp)
+add_library(hydro_core src/config.cpp src/particles.cpp src/sph_cpu.cpp)
 add_library(hydro::core ALIAS hydro_core)
 target_include_directories(hydro_core PUBLIC include)
 target_compile_features(hydro_core PUBLIC cxx_std_17)
@@ -10,4 +10,22 @@ if(HYDRO_BUILD_TESTS)
   add_executable(hydro_test_config tests/test_config.cpp)
   target_link_libraries(hydro_test_config PRIVATE hydro::core)
   add_test(NAME config COMMAND hydro_test_config)
+endif()
+
+if(HYDRO_BUILD_TESTS)
+  add_executable(hydro_test_sph_cpu tests/test_sph_cpu.cpp)
+  target_link_libraries(hydro_test_sph_cpu PRIVATE hydro::core)
+  add_test(NAME sph_cpu COMMAND hydro_test_sph_cpu)
+endif()
+
+if(HYDRO_BUILD_CUDA)
+  add_library(hydro_cuda src/cuda/sph_naive.cu)
+  add_library(hydro::cuda ALIAS hydro_cuda)
+  target_link_libraries(hydro_cuda PUBLIC hydro::core)
+  set_target_properties(hydro_cuda PROPERTIES CUDA_SEPARABLE_COMPILATION OFF)
+  if(HYDRO_BUILD_TESTS)
+    add_executable(hydro_test_gpu_vs_cpu tests/test_gpu_vs_cpu.cu)
+    target_link_libraries(hydro_test_gpu_vs_cpu PRIVATE hydro::cuda)
+    add_test(NAME gpu_vs_cpu COMMAND hydro_test_gpu_vs_cpu)  # needs NVIDIA GPU
+  endif()
 endif()
