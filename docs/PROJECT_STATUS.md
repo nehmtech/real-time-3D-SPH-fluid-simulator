@@ -22,8 +22,8 @@ Shaders authored in GLSL 450 -> SPIR-V -> WGSL (naga). Optional Wasm codec.
 
 HONESTY RULE: no performance number goes in the README unless produced by a
 script in /bench that was actually run, with machine+GPU recorded. Development
-machine has NO NVIDIA GPU (Intel UHD 620), so CUDA code is compile-checked in
-CI only and all GPU results are TODO until run on an NVIDIA machine.
+machine has NO NVIDIA GPU (Intel UHD 620), so CUDA code is unverified until the
+owner runs bench/run_gpu_checks on an NVIDIA machine (CI is blocked by a billing lock) and all GPU results are TODO until run on an NVIDIA machine.
 
 COMPLETED (as of 2026-12-15):
 - Milestone 1: repo scaffold, CMake (options HYDRO_BUILD_CUDA/SERVER/TESTS),
@@ -48,8 +48,8 @@ NO MEASURED RESULTS EXIST YET.
 |---|---|
 | Web TypeScript build | Built locally (`npm run build`) |
 | C++ core + CPU tests | Written; compiled/run by CI only (no local compiler) — check Actions |
-| CUDA code | Compile-only CI job; never run on a GPU |
-| GPU-vs-CPU test | Written, **not run** — TODO: run `ctest -R gpu_vs_cpu` on an NVIDIA machine |
+| CUDA code | Never compiled or run. Owner will test on an NVIDIA machine: see `docs/GPU_TESTING.md` |
+| GPU-vs-CPU test | Written, **not run** — TODO: `bash bench/run_gpu_checks.sh` or the `.ps1` on an NVIDIA machine |
 | Benchmarks | None yet |
 
 ## Milestone log
