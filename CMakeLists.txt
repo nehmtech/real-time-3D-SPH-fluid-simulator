@@ -17,6 +17,10 @@ if(HYDRO_BUILD_CUDA)
   endif()
 endif()
 
+if(HYDRO_BUILD_TESTS)
+  enable_testing()
+endif()
+
 add_subdirectory(engine)
 if(HYDRO_BUILD_SERVER)
   if(NOT HYDRO_BUILD_CUDA)
