@@ -34,7 +34,11 @@ COMPLETED (as of 2026-12-15):
   tests, naive CUDA O(n^2) baseline kernels with CUDA-event timings, and a
   GPU-vs-CPU comparison test (needs NVIDIA GPU to run).
 
-NOT DONE YET: spatial hash + sort (M3), server/wire format/pinned memory/streams
+- Milestone 3 (code written, unverified): uniform-grid spatial hash, Thrust
+  radix sort, double-buffered gather, cell start/end table, 27-cell neighbour
+  loops, grid_vs_cpu test and a grid-vs-naive benchmark (no results yet).
+
+NOT DONE YET: server/wire format/pinned memory/streams
 (M4), WebGPU client (M5), GLSL->WGSL + screen-space rendering (M6), interpolation/
 culling/replay/browser SPH fallback (M7), profiling-driven optimization (M8),
 Wasm bridge + native viewer (M9), README polish/results/deploy (M10).

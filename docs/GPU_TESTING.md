@@ -35,6 +35,16 @@ never been compiled). Paste the log file back so it can be fixed.
 Set a specific architecture if `native` is unsupported by your CMake:
 `-DCMAKE_CUDA_ARCHITECTURES=86` (use your GPU's compute capability).
 
+## Milestone 3 (grid solver + benchmark)
+The check script now also runs `hydro_bench_grid` and writes
+`bench/results/grid_vs_naive-<timestamp>.csv` (columns: gpu, n, solver, median
+fields ms, per-phase ms). Naive is skipped above 65,536 particles (O(n^2)); grid
+goes up to 1,048,576 - if that OOMs or is very slow on a small GPU, edit the
+`for (int n : {...})` list in `bench/bench_grid_vs_naive.cu`.
+| Test | Pass criterion |
+|---|---|
+| `grid_vs_cpu` | grid vs CPU and grid vs naive-CUDA worst relative error < 1e-3; 20 steps stay finite and in-domain |
+
 ## Then
 1. Commit `bench/results/*.txt` and push.
 2. Use the log to fix issues and fill the README table from

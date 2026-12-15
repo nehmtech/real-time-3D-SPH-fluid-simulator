@@ -15,4 +15,11 @@ Log "== nvcc"; Log (nvcc --version | Out-String)
 Log "== configure"; Log (cmake -S . -B build-cuda -DHYDRO_BUILD_CUDA=ON -DCMAKE_BUILD_TYPE=Release | Out-String)
 Log "== build";     Log (cmake --build build-cuda --config Release -j | Out-String)
 Log "== ctest";     Log (ctest --test-dir build-cuda -C Release --output-on-failure -V | Out-String)
+$bench = Get-ChildItem build-cuda -Recurse -Filter "hydro_bench_grid.exe" | Select-Object -First 1
+if ($bench) {
+  $csv = "bench/results/grid_vs_naive-$stamp.csv"
+  Log "== bench grid vs naive -> $csv"
+  & $bench.FullName 20 | Out-File -Encoding utf8 $csv
+  Log (Get-Content $csv | Out-String)
+} else { Log "bench executable not found" }
 Log "Saved to $out - commit this file."

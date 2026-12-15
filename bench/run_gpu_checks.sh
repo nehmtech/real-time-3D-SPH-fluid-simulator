@@ -10,5 +10,8 @@ out="bench/results/gpu-checks-$(date +%Y%m%d-%H%M%S).txt"
   cmake -S . -B build-cuda -DHYDRO_BUILD_CUDA=ON -DCMAKE_BUILD_TYPE=Release
   cmake --build build-cuda -j
   ctest --test-dir build-cuda --output-on-failure -V
+  csv="bench/results/grid_vs_naive-$(date +%Y%m%d-%H%M%S).csv"
+  b=$(find build-cuda -name hydro_bench_grid -type f | head -1)
+  echo "== bench grid vs naive -> $csv"; "$b" 20 | tee "$csv"
 } 2>&1 | tee "$out"
 echo "Saved to $out - commit this file."
