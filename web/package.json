@@ -1,0 +1,14 @@
+{
+  "name": "hydrogpu-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && echo build-ok",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.40",
+    "typescript": "^5.4.0"
+  }
+}

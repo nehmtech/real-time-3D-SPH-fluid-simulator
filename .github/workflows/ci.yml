@@ -1,0 +1,22 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  cpp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j
+      - run: ctest --test-dir build --output-on-failure
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+  # TODO(milestone 6): shader compile job (glslang -> SPIR-V -> naga -> WGSL)
+  # TODO(milestone 2): nvcc compile-only job with the CUDA toolkit container

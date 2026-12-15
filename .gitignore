@@ -1,0 +1,7 @@
+build/
+node_modules/
+dist/
+*.spv
+web/public/shaders/
+.vs/
+.idea/

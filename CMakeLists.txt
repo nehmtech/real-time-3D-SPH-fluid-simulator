@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.24)
+project(HydroGPU VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(HYDRO_BUILD_CUDA   "Build CUDA engine backend (needs nvcc + NVIDIA GPU to run)" OFF)
+option(HYDRO_BUILD_SERVER "Build the WebSocket streaming server (requires HYDRO_BUILD_CUDA)" OFF)
+option(HYDRO_BUILD_TESTS  "Build unit tests" ON)
+
+if(HYDRO_BUILD_CUDA)
+  enable_language(CUDA)
+  set(CMAKE_CUDA_STANDARD 17)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES native)
+  endif()
+endif()
+
+add_subdirectory(engine)
+if(HYDRO_BUILD_SERVER)
+  if(NOT HYDRO_BUILD_CUDA)
+    message(FATAL_ERROR "HYDRO_BUILD_SERVER requires HYDRO_BUILD_CUDA=ON")
+  endif()
+  add_subdirectory(server)
+endif()
