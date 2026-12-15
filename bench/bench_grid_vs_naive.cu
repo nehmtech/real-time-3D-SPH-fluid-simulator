@@ -6,30 +6,38 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
 #include <vector>
 #include "hydro/sph_cuda.h"
 #include "hydro/sph_grid.h"
 
 static float median(std::vector<float> v) { std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
-int main(int argc, char** argv) {
+static int run(int argc, char** argv) {
   const int iters = argc > 1 ? std::atoi(argv[1]) : 20;
+  if (iters < 1) { std::fprintf(stderr, "usage: hydro_bench_grid [iterations >= 1]\n"); return 2; }
   const int naive_max = 65536;  // naive is O(n^2); skip beyond this
   cudaDeviceProp prop{};
-  cudaGetDeviceProperties(&prop, 0);
+  if (cudaGetDeviceProperties(&prop, 0) != cudaSuccess) {
+    std::fprintf(stderr, "no CUDA device available\n");
+    return 1;
+  }
   std::fprintf(stderr, "GPU: %s (cc %d.%d), iters=%d (median of timed iterations, 3 warmup)\n",
                prop.name, prop.major, prop.minor, iters);
   std::printf("gpu,n,solver,median_fields_ms,hash_ms,sort_ms,reorder_ms,cells_ms,density_ms,force_ms\n");
 
-  for (int n : {4096, 16384, 65536, 262144, 1048576}) {
+  // Exact cubes of side^3 particles at spacing h/2 (index-based lattice, so the
+  // count is exactly side^3 on every platform).
+  for (int side : {16, 25, 40, 64, 100}) {
+    const int n = side * side * side;
     hydro::SimConfig cfg;
     const float s = cfg.h * 0.5f;
-    const int side = static_cast<int>(std::ceil(std::cbrt(static_cast<double>(n))));
-    const float extent = side * s;
+    const float extent = static_cast<float>(side - 1) * s;
+    const float lo[3] = {0.02f, 0.02f, 0.02f}, hi[3] = {0.02f + extent, 0.02f + extent, 0.02f + extent};
     cfg.domain_min[0] = cfg.domain_min[1] = cfg.domain_min[2] = 0.0f;
-    cfg.domain_max[0] = cfg.domain_max[1] = cfg.domain_max[2] = extent + 0.1f;
-    const float lo[3] = {0.02f, 0.02f, 0.02f}, hi[3] = {extent, extent, extent};
-    hydro::Particles ps = hydro::make_block(lo, hi, s, n);
+    cfg.domain_max[0] = cfg.domain_max[1] = cfg.domain_max[2] = 0.02f + extent + 0.1f;
+    hydro::Particles ps = hydro::make_block(lo, hi, s, static_cast<std::size_t>(n));
+    if (static_cast<int>(ps.size()) != n) { std::fprintf(stderr, "lattice produced %zu, expected %d\n", ps.size(), n); return 1; }
     cfg.particle_count = static_cast<std::uint32_t>(ps.size());
 
     if (n <= naive_max) {
@@ -57,4 +65,13 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
   }
   return 0;
+}
+
+int main(int argc, char** argv) {
+  try {
+    return run(argc, argv);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "benchmark failed: %s\n", e.what());
+    return 1;
+  }
 }

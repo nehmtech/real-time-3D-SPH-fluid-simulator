@@ -6,17 +6,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
+#include "cuda_check.h"
 #include "hydro/sph_cuda.h"
 #include "hydro/sph_kernels.h"
 
-#define CUDA_CHECK(call)                                                          \
-  do {                                                                            \
-    cudaError_t e_ = (call);                                                      \
-    if (e_ != cudaSuccess) {                                                      \
-      std::fprintf(stderr, "CUDA error %s at %s:%d\n", cudaGetErrorString(e_), __FILE__, __LINE__); \
-      std::abort();                                                               \
-    }                                                                             \
-  } while (0)
 
 namespace hydro::cuda {
 namespace {
@@ -85,12 +78,20 @@ struct NaiveSolver::Impl {
   SimConfig cfg;
   int n = 0;
   DevSoA d{};
-  cudaEvent_t e0, e1, e2, e3;
+  cudaEvent_t e0 = nullptr, e1 = nullptr, e2 = nullptr, e3 = nullptr;
   float** ptrs() { return reinterpret_cast<float**>(&d); }
   static constexpr int kNum = 11;
+  // Null-safe, idempotent: used by the destructor and by a failed constructor.
+  void release() {
+    float** p = ptrs();
+    for (int i = 0; i < kNum; ++i) { if (p[i]) cudaFree(p[i]); p[i] = nullptr; }
+    for (cudaEvent_t* e : {&e0, &e1, &e2, &e3}) { if (*e) cudaEventDestroy(*e); *e = nullptr; }
+  }
 };
 
 NaiveSolver::NaiveSolver(const SimConfig& cfg, const Particles& init) : impl_(new Impl) {
+  try {
+  validate_inputs(cfg, init, /*require_inside_domain=*/false);
   impl_->cfg = cfg;
   impl_->n = static_cast<int>(init.size());
   const size_t bytes = sizeof(float) * init.size();
@@ -101,13 +102,15 @@ NaiveSolver::NaiveSolver(const SimConfig& cfg, const Particles& init) : impl_(ne
   for (int i = 0; i < Impl::kNum; ++i) CUDA_CHECK(cudaMemcpy(p[i], src[i]->data(), bytes, cudaMemcpyHostToDevice));
   CUDA_CHECK(cudaEventCreate(&impl_->e0)); CUDA_CHECK(cudaEventCreate(&impl_->e1));
   CUDA_CHECK(cudaEventCreate(&impl_->e2)); CUDA_CHECK(cudaEventCreate(&impl_->e3));
+  } catch (...) {  // no leak if validation or any allocation fails
+    impl_->release();
+    delete impl_;
+    throw;
+  }
 }
 
 NaiveSolver::~NaiveSolver() {
-  float** p = impl_->ptrs();
-  for (int i = 0; i < Impl::kNum; ++i) cudaFree(p[i]);
-  cudaEventDestroy(impl_->e0); cudaEventDestroy(impl_->e1);
-  cudaEventDestroy(impl_->e2); cudaEventDestroy(impl_->e3);
+  impl_->release();
   delete impl_;
 }
 

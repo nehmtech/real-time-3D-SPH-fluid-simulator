@@ -11,18 +11,11 @@
 #include <cstdlib>
 #include <utility>
 #include <vector>
+#include "cuda_check.h"
 #include "hydro/grid.h"
 #include "hydro/sph_grid.h"
 #include "hydro/sph_kernels.h"
 
-#define CUDA_CHECK(call)                                                          \
-  do {                                                                            \
-    cudaError_t e_ = (call);                                                      \
-    if (e_ != cudaSuccess) {                                                      \
-      std::fprintf(stderr, "CUDA error %s at %s:%d\n", cudaGetErrorString(e_), __FILE__, __LINE__); \
-      std::abort();                                                               \
-    }                                                                             \
-  } while (0)
 
 namespace hydro::cuda {
 namespace {
@@ -155,7 +148,7 @@ struct GridSolver::Impl {
   Fields f{};
   unsigned* keys = nullptr;
   int *idx = nullptr, *start = nullptr, *end = nullptr;
-  cudaEvent_t ev[8];
+  cudaEvent_t ev[8] = {};
 
   static void alloc_buf(Buf& b, int n) {
     float** p[6] = {&b.x, &b.y, &b.z, &b.vx, &b.vy, &b.vz};
@@ -165,13 +158,29 @@ struct GridSolver::Impl {
   static void free_buf(Buf& b) {
     for (float* q : {b.x, b.y, b.z, b.vx, b.vy, b.vz}) cudaFree(q);
     cudaFree(b.id);
+    b = Buf{};
+  }
+  // Null-safe, idempotent: used by the destructor and by a failed constructor.
+  void release() {
+    free_buf(cur); free_buf(alt);
+    for (float* q : {f.rho, f.p, f.ax, f.ay, f.az}) cudaFree(q);
+    f = Fields{};
+    cudaFree(keys); cudaFree(idx); cudaFree(start); cudaFree(end);
+    keys = nullptr; idx = start = end = nullptr;
+    for (auto& e : ev) { if (e) cudaEventDestroy(e); e = nullptr; }
   }
 };
 
 GridSolver::GridSolver(const SimConfig& cfg, const Particles& init) : impl_(new Impl) {
+  try {
+  // Particles outside the domain would be clamped into edge cells and silently
+  // miss neighbours, so they are rejected up front.
+  validate_inputs(cfg, init, /*require_inside_domain=*/true);
   Impl& s = *impl_;
   s.cfg = cfg;
   s.grid = make_grid(cfg);
+  if (s.grid.num_cells() > (1LL << 26))  // 64M cells = 512 MB of start/end tables
+    throw std::invalid_argument("hydro: grid has too many cells (domain too large for h)");
   s.n = static_cast<int>(init.size());
   const int n = s.n;
   Impl::alloc_buf(s.cur, n);
@@ -194,14 +203,15 @@ GridSolver::GridSolver(const SimConfig& cfg, const Particles& init) : impl_(new 
   for (int i = 0; i < n; ++i) ids[i] = i;
   CUDA_CHECK(cudaMemcpy(s.cur.id, ids.data(), sizeof(int) * n, cudaMemcpyHostToDevice));
   for (auto& e : s.ev) CUDA_CHECK(cudaEventCreate(&e));
+  } catch (...) {  // no leak if validation or any allocation fails
+    impl_->release();
+    delete impl_;
+    throw;
+  }
 }
 
 GridSolver::~GridSolver() {
-  Impl& s = *impl_;
-  Impl::free_buf(s.cur); Impl::free_buf(s.alt);
-  for (float* q : {s.f.rho, s.f.p, s.f.ax, s.f.ay, s.f.az}) cudaFree(q);
-  cudaFree(s.keys); cudaFree(s.idx); cudaFree(s.start); cudaFree(s.end);
-  for (auto& e : s.ev) cudaEventDestroy(e);
+  impl_->release();
   delete impl_;
 }
 

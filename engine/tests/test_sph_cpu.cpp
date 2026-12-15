@@ -12,6 +12,7 @@ int main() {
   const float s = cfg.h * 0.5f;  // lattice spacing the mass is derived for
   const float lo[3] = {0, 0, 0}, hi[3] = {0.24f, 0.24f, 0.24f};
   hydro::Particles ps = hydro::make_block(lo, hi, s, 100000);
+  CHECK(ps.size() == 13u * 13u * 13u, "lattice must be exactly 13^3 particles");
   cfg.particle_count = static_cast<std::uint32_t>(ps.size());
   hydro::cpu::compute_density_pressure(cfg, ps);
 

@@ -11,7 +11,7 @@ struct GridParams {
   float origin[3];
   float inv_cell;
   int dim[3];
-  int num_cells() const { return dim[0] * dim[1] * dim[2]; }
+  long long num_cells() const { return static_cast<long long>(dim[0]) * dim[1] * dim[2]; }
 };
 
 inline GridParams make_grid(const SimConfig& c) {
@@ -19,8 +19,10 @@ inline GridParams make_grid(const SimConfig& c) {
   g.inv_cell = 1.0f / c.h;
   for (int d = 0; d < 3; ++d) {
     g.origin[d] = c.domain_min[d];
-    g.dim[d] = static_cast<int>(std::ceil((c.domain_max[d] - c.domain_min[d]) / c.h));
-    if (g.dim[d] < 1) g.dim[d] = 1;
+    // Computed in double and clamped so a huge domain/tiny h cannot overflow int;
+    // the solver rejects grids with too many cells (see GridSolver).
+    const double cells = std::ceil(static_cast<double>(c.domain_max[d] - c.domain_min[d]) / c.h);
+    g.dim[d] = cells < 1.0 ? 1 : (cells > 1048576.0 ? 1048576 : static_cast<int>(cells));
   }
   return g;
 }
