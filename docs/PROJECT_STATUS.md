@@ -23,18 +23,23 @@ Shaders authored in GLSL 450 -> SPIR-V -> WGSL (naga). Optional Wasm codec.
 HONESTY RULE: no performance number goes in the README unless produced by a
 script in /bench that was actually run, with machine+GPU recorded. Development
 machine has NO NVIDIA GPU (Intel UHD 620), so CUDA code is unverified until the
-owner runs bench/run_gpu_checks on an NVIDIA machine (CI is blocked by a billing lock) and all GPU results are TODO until run on an NVIDIA machine.
+owner runs bench/run_gpu_checks on an NVIDIA machine (CI had not run as of 2026-12-15: GitHub reported a billing lock) and all GPU results are TODO until then.
 
 COMPLETED (as of 2026-12-15):
 - Milestone 1: repo scaffold, CMake (options HYDRO_BUILD_CUDA/SERVER/TESTS),
   GitHub Actions CI, docs skeleton, environment report, MIT license. PUSHED.
-- Milestone 2 (code written; see status table for verification state):
+- Milestone 2 (CPU part verified, CUDA part not): the C++ core was compiled with
+  g++ on Linux on 2026-12-15 and the `config` and `sph_cpu` tests passed
+  (interior density ratio 1.0098) - reported by the owner; the log is not in the
+  repo yet. The CUDA code has NOT been compiled or run. Contents:
   SoA particles, shared host/device smoothing kernels, CPU O(n^2) reference
   (density, Tait pressure, pressure+viscosity forces, integration), CPU sanity
   tests, naive CUDA O(n^2) baseline kernels with CUDA-event timings, and a
   GPU-vs-CPU comparison test (needs NVIDIA GPU to run).
 
-- Milestone 3 (code written, unverified): uniform-grid spatial hash, Thrust
+- Milestone 3 (code present from an early start, UNREVIEWED and unverified;
+  not part of the verified scope - milestone 3 formally begins after milestone 2
+  is verified on a GPU): uniform-grid spatial hash, Thrust
   radix sort, double-buffered gather, cell start/end table, 27-cell neighbour
   loops, grid_vs_cpu test and a grid-vs-naive benchmark (no results yet).
 
@@ -51,15 +56,17 @@ NO MEASURED RESULTS EXIST YET.
 | Item | State |
 |---|---|
 | Web TypeScript build | Built locally (`npm run build`) |
-| C++ core + CPU tests | Written; compiled/run by CI only (no local compiler) — check Actions |
-| CUDA code | Never compiled or run. Owner will test on an NVIDIA machine: see `docs/GPU_TESTING.md` |
-| GPU-vs-CPU test | Written, **not run** — TODO: `bash bench/run_gpu_checks.sh` or the `.ps1` on an NVIDIA machine |
-| Benchmarks | None yet |
+| C++ core + CPU tests (`config`, `sph_cpu`) | **Pass** - g++ on Linux, 2026-12-15, owner-reported. TODO: commit the log (e.g. `docs/evidence/cpu-tests-2026-12-15.txt`) |
+| `ctest` discovery | Fixed: `enable_testing()` now in root CMakeLists; `--no-tests=error` everywhere so "no tests found" fails |
+| CUDA code (naive + grid) | **Never compiled, never run.** Reviewed by eye only |
+| GPU-vs-CPU tests (`gpu_vs_cpu`, `grid_vs_cpu`) | Written, **not run**. TODO: `bash bench/run_gpu_checks.sh` (or `.ps1`) on an NVIDIA machine |
+| GitHub Actions | Configured. Runs on 2026-12-15 failed with "account is locked due to a billing issue" before any step started - no CI result exists yet |
+| Benchmarks | None |
 
 ## Milestone log
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Scaffold, CMake, CI, docs | Done, pushed |
-| 2 | CUDA naive SPH + CPU reference + comparison test | Code pushed; CI/GPU verification pending |
+| 2 | CPU reference + CUDA naive + comparison test | CPU part tested and passing; CUDA part awaiting first GPU build |
 | 3–10 | planned | Not started |
