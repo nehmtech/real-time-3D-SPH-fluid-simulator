@@ -22,33 +22,35 @@ Shaders authored in GLSL 450 -> SPIR-V -> WGSL (naga). Optional Wasm codec.
 
 HONESTY RULE: no performance number goes in the README unless produced by a
 script in /bench that was actually run, with machine+GPU recorded. Development
-machine has NO NVIDIA GPU (Intel UHD 620), so CUDA code is unverified until the
-owner runs bench/run_gpu_checks on an NVIDIA machine (CI had not run as of 2026-12-15: GitHub reported a billing lock) and all GPU results are TODO until then.
+machine has NO NVIDIA GPU (Intel UHD 620), so CUDA code is verified by running
+bench/run_gpu_checks on an NVIDIA machine or a Google Colab GPU runtime. (CI had
+not run as of 2026-12-15: GitHub reported a billing lock.)
 
 COMPLETED (as of 2026-12-15):
 - Milestone 1: repo scaffold, CMake (options HYDRO_BUILD_CUDA/SERVER/TESTS),
   GitHub Actions CI, docs skeleton, environment report, MIT license. PUSHED.
-- Milestone 2 (CPU part verified, CUDA part not): the C++ core was compiled with
-  g++ on Linux on 2026-12-15 and the `config` and `sph_cpu` tests passed
-  (interior density ratio 1.0098) - reported by the owner; the log is not in the
-  repo yet. The CUDA code has NOT been compiled or run. Contents:
+- Milestone 2 (VERIFIED on a Tesla T4, 2026-12-15, commit f12e237): `config`,
+  `sph_cpu` (interior density ratio 1.0098) and `gpu_vs_cpu` pass. Contents:
   SoA particles, shared host/device smoothing kernels, CPU O(n^2) reference
   (density, Tait pressure, pressure+viscosity forces, integration), CPU sanity
   tests, naive CUDA O(n^2) baseline kernels with CUDA-event timings, and a
-  GPU-vs-CPU comparison test (needs NVIDIA GPU to run).
+  GPU-vs-CPU comparison test.
 
-- Milestone 3 (code present from an early start, UNREVIEWED and unverified;
-  not part of the verified scope - milestone 3 formally begins after milestone 2
-  is verified on a GPU): uniform-grid spatial hash, Thrust
+- Milestone 3 (tests and benchmark pass on a Tesla T4, same run; code review
+  pending): uniform-grid spatial hash, Thrust
   radix sort, double-buffered gather, cell start/end table, 27-cell neighbour
-  loops, grid_vs_cpu test and a grid-vs-naive benchmark (no results yet).
+  loops, grid_vs_cpu test and a grid-vs-naive benchmark.
 
 NOT DONE YET: server/wire format/pinned memory/streams
 (M4), WebGPU client (M5), GLSL->WGSL + screen-space rendering (M6), interpolation/
 culling/replay/browser SPH fallback (M7), profiling-driven optimization (M8),
 Wasm bridge + native viewer (M9), README polish/results/deploy (M10).
 
-NO MEASURED RESULTS EXIST YET.
+MEASURED (Tesla T4 on Google Colab, CUDA 13.0, median of 20): field evaluation at
+65,536 particles 41.233 ms naive vs 0.582 ms grid (70.9x over the repo's own naive
+CUDA solver, not a CPU); grid at 1,048,576 particles 6.069 ms. Excludes
+integration, transfer and rendering, so NOT a frame rate. Raw data:
+bench/results/grid_vs_naive-20261215-164100.csv
 ```
 
 ## Verification status
@@ -56,17 +58,19 @@ NO MEASURED RESULTS EXIST YET.
 | Item | State |
 |---|---|
 | Web TypeScript build | Built locally (`npm run build`) |
-| C++ core + CPU tests (`config`, `sph_cpu`) | **Pass** - g++ on Linux, 2026-12-15, owner-reported. TODO: commit the log (e.g. `docs/evidence/cpu-tests-2026-12-15.txt`) |
+| C++ core + CPU tests (`config`, `sph_cpu`) | **Pass** - g++ 13.3, Linux, 2026-12-15 (`bench/results/gpu-checks-20261215-164100.txt`) |
 | `ctest` discovery | Fixed: `enable_testing()` now in root CMakeLists; `--no-tests=error` everywhere so "no tests found" fails |
-| CUDA code (naive + grid) | **Never compiled, never run.** Reviewed by eye only |
-| GPU-vs-CPU tests (`gpu_vs_cpu`, `grid_vs_cpu`) | Written, **not run**. TODO: `bash bench/run_gpu_checks.sh` (or `.ps1`) on an NVIDIA machine |
+| CUDA code (naive + grid) | **Compiles and runs** - nvcc 13.0.88, Tesla T4, commit `f12e237` |
+| GPU-vs-CPU tests (`gpu_vs_cpu`, `grid_vs_cpu`) | **Pass** - worst scores 5.7e-03 and 7.8e-03 (pass if < 1), same log |
 | GitHub Actions | Configured. Runs on 2026-12-15 failed with "account is locked due to a billing issue" before any step started - no CI result exists yet |
-| Benchmarks | None |
+| Benchmarks | Grid vs naive, 4,096 to 1,048,576 particles, Tesla T4 only (`bench/results/grid_vs_naive-20261215-164100.csv`) |
+| Windows / MSVC CUDA build (`run_gpu_checks.ps1`) | **Not run** |
 
 ## Milestone log
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Scaffold, CMake, CI, docs | Done, pushed |
-| 2 | CPU reference + CUDA naive + comparison test | CPU part tested and passing; CUDA part awaiting first GPU build |
-| 3–10 | planned | Not started |
+| 2 | CPU reference + CUDA naive + comparison test | Done, verified on a Tesla T4 |
+| 3 | Spatial hash + sort + benchmark | Tests and benchmark pass on a Tesla T4; code review pending |
+| 4–10 | planned | Not started |
