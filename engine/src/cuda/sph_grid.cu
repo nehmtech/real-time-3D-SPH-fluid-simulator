@@ -9,6 +9,7 @@
 #include <thrust/sort.h>
 #include <cstdio>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 #include "hydro/grid.h"
 #include "hydro/sph_grid.h"

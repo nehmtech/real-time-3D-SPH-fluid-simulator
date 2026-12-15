@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 #include "hydro/sph_cuda.h"
 #include "hydro/sph_grid.h"
