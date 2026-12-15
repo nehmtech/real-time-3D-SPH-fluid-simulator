@@ -3,20 +3,17 @@
 // solvers, so agreement is within a float tolerance, not bit-exact.
 #include <cmath>
 #include <cstdio>
+#include "compare.h"
 #include "hydro/sph_cpu.h"
 #include "hydro/sph_cuda.h"
 #include "hydro/sph_grid.h"
 
-static float rel_err(float a, float b) { return std::fabs(a - b) / (std::fabs(b) + 1e-3f); }
-
 static float worst_diff(const hydro::Particles& a, const hydro::Particles& b) {
   float w = 0;
-  for (size_t i = 0; i < a.size(); ++i) {
-    w = std::fmax(w, rel_err(a.rho[i], b.rho[i]));
-    w = std::fmax(w, rel_err(a.ax[i], b.ax[i]));
-    w = std::fmax(w, rel_err(a.ay[i], b.ay[i]));
-    w = std::fmax(w, rel_err(a.az[i], b.az[i]));
-  }
+  w = std::fmax(w, worst_score("rho", a.rho, b.rho, kRhoTol));
+  w = std::fmax(w, worst_score("ax", a.ax, b.ax, kAccTol));
+  w = std::fmax(w, worst_score("ay", a.ay, b.ay, kAccTol));
+  w = std::fmax(w, worst_score("az", a.az, b.az, kAccTol));
   return w;
 }
 
@@ -26,7 +23,8 @@ int main() {
   const float lo[3] = {0.1f, 0.1f, 0.1f}, hi[3] = {0.5f, 0.5f, 0.5f};
   hydro::Particles ref = hydro::make_block(lo, hi, s, 8192);
   for (size_t i = 0; i < ref.size(); ++i) {
-    ref.vx[i] = 0.1f * std::sin(0.37f * i); ref.vy[i] = 0.1f * std::cos(0.11f * i);
+    ref.vx[i] = 0.1f * std::sin(0.37f * static_cast<float>(i));
+    ref.vy[i] = 0.1f * std::cos(0.11f * static_cast<float>(i));
   }
   cfg.particle_count = static_cast<std::uint32_t>(ref.size());
 
@@ -41,11 +39,12 @@ int main() {
   hydro::cpu::compute_density_pressure(cfg, ref);
   hydro::cpu::compute_forces(cfg, ref);
 
-  const float tol = 1e-3f;
-  const float e_cpu = worst_diff(g, ref), e_naive = worst_diff(g, nv);
-  std::printf("n=%zu grid-vs-cpu worst=%.3e  grid-vs-naiveCUDA worst=%.3e (tol %.1e)\n",
-              ref.size(), e_cpu, e_naive, tol);
-  int fail = (e_cpu < tol && e_naive < tol) ? 0 : 1;
+  std::printf("n=%zu grid vs CPU reference:\n", ref.size());
+  const float e_cpu = worst_diff(g, ref);
+  std::printf("grid vs naive CUDA:\n");
+  const float e_naive = worst_diff(g, nv);
+  int fail = (e_cpu < 1.0f && e_naive < 1.0f) ? 0 : 1;  // score < 1 == within tolerance; NaN fails
+  std::printf("%s (scores %.3e / %.3e, pass if < 1)\n", fail ? "FAIL" : "PASS", e_cpu, e_naive);
 
   // Stepping must keep every particle finite and inside the domain, and keep
   // the id permutation intact (download returns original order).
