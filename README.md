@@ -80,4 +80,8 @@ table with the new CSV; the figures above are valid only for commit `f12e237`.
 Raw data: [CSV](bench/results/grid_vs_naive-20261215-164100.csv), [full log](bench/results/gpu-checks-20261215-164100.txt).
 Reproduce: `bash bench/run_gpu_checks.sh`.
 
+Note: the log header records commit id `7c2a456`, the id the code had when it was run. The
+repository history was later rewritten and that commit is now `f12e237`; the engine
+and benchmark sources are byte-identical. The log file is kept unmodified.
+
 Environment this was developed on: [docs/environment.md](docs/environment.md).
