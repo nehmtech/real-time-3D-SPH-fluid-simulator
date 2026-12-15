@@ -64,6 +64,7 @@ bench/results/grid_vs_naive-20261215-164100.csv
 | GPU-vs-CPU tests (`gpu_vs_cpu`, `grid_vs_cpu`) | **Pass** - worst scores 5.7e-03 and 7.8e-03 (pass if < 1), same log |
 | GitHub Actions | Configured. Runs on 2026-12-15 failed with "account is locked due to a billing issue" before any step started - no CI result exists yet |
 | Benchmarks | Grid vs naive, 4,096 to 1,048,576 particles, Tesla T4 only (`bench/results/grid_vs_naive-20261215-164100.csv`) |
+| Changes after `f12e237` (index-based `make_block`, `validate_inputs`, throwing `CUDA_CHECK`, leak-safe constructors, exact-cube benchmark) | **Written but not compiled or run** - TODO: `bash bench/run_gpu_checks.sh` and commit the new log |
 | Windows / MSVC CUDA build (`run_gpu_checks.ps1`) | **Not run** |
 
 ## Milestone log
@@ -73,4 +74,5 @@ bench/results/grid_vs_naive-20261215-164100.csv
 | 1 | Scaffold, CMake, CI, docs | Done, pushed |
 | 2 | CPU reference + CUDA naive + comparison test | Done, verified on a Tesla T4 |
 | 3 | Spatial hash + sort + benchmark | Tests and benchmark pass on a Tesla T4; code review pending |
-| 4–10 | planned | Not started |
+| 4 | Server, wire format, pinned memory, CUDA streams | Not started |
+| 5–10 | WebGPU client, GLSL→WGSL + screen-space rendering, interpolation/culling/replay/browser SPH, profiling-driven optimization, Wasm + native viewer, polish | Not started |

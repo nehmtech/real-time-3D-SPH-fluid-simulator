@@ -46,10 +46,10 @@ absolute floor: `atol = 1e-2` for density (~1e3 kg/m³) and `1e-4 m/s²` for
 acceleration. Why: interior particles have near-cancelling forces, so `ax`/`az`
 are ~0 and a pure relative error divided by a 1e-3 floor measures float
 rounding noise, not correctness. The 1e-4 floor is ~0.25% of a single neighbour
-term (~4e-2 m/s²) and ~1000x the analytical estimate of the float noise (~1e-7).
-On the T4 the largest near-zero `az` difference was about 8e-7 m/s², well under the
-floor. If a test fails, the log shows the worst
-element and its values, so we can tell a real bug from a too-tight floor.
+term (~4e-2 m/s²) and ~100x the noise measured on the T4 (largest near-zero `az`
+difference about 8e-7 m/s²; the original analytical estimate of 1e-7 was ~8x too
+low). If a test fails, the log shows the worst element and its values, so a real
+bug can be told apart from a too-tight floor.
 A NaN always fails.
 
 The CUDA code has been built with nvcc 13.0 + g++ 13.3, but never with MSVC. If a
