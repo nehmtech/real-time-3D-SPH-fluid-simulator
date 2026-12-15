@@ -1,0 +1,144 @@
+== date: 2026-12-15T16:41:00+00:00
+== git: 7c2a4563b3cefc89f49ea1404365f6aed350c6b0
+== os: Linux c8d93aa845ac 6.6.159+ #1 SMP Thu Oct 22 03:07:54 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+== nvidia-smi: nvidia-smi
+Tue Dec 15 16:41:00 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |
+| N/A   45C    P8              9W /   70W |       0MiB /  15360MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+== nvcc: nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+== configure: cmake -S . -B build-cuda -DHYDRO_BUILD_CUDA=ON -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 13.0.88 with host compiler GNU 13.3.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Configuring done (4.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /content/h2/build-cuda
+== build: cmake --build build-cuda -j
+[  5%] Building CXX object engine/CMakeFiles/hydro_core.dir/src/particles.cpp.o
+[ 11%] Building CXX object engine/CMakeFiles/hydro_core.dir/src/config.cpp.o
+[ 17%] Building CXX object engine/CMakeFiles/hydro_core.dir/src/sph_cpu.cpp.o
+[ 23%] Linking CXX static library libhydro_core.a
+[ 23%] Built target hydro_core
+[ 29%] Building CXX object engine/CMakeFiles/hydro_test_config.dir/tests/test_config.cpp.o
+[ 35%] Building CXX object engine/CMakeFiles/hydro_test_sph_cpu.dir/tests/test_sph_cpu.cpp.o
+[ 41%] Building CUDA object engine/CMakeFiles/hydro_cuda.dir/src/cuda/sph_naive.cu.o
+[ 47%] Building CUDA object engine/CMakeFiles/hydro_cuda.dir/src/cuda/sph_grid.cu.o
+[ 52%] Linking CXX executable hydro_test_config
+[ 52%] Built target hydro_test_config
+[ 58%] Linking CXX executable hydro_test_sph_cpu
+[ 58%] Built target hydro_test_sph_cpu
+[ 64%] Linking CXX static library libhydro_cuda.a
+[ 64%] Built target hydro_cuda
+[ 70%] Building CUDA object engine/CMakeFiles/hydro_test_grid_vs_cpu.dir/tests/test_grid_vs_cpu.cu.o
+[ 76%] Building CUDA object engine/CMakeFiles/hydro_bench_grid.dir/__/bench/bench_grid_vs_naive.cu.o
+[ 82%] Building CUDA object engine/CMakeFiles/hydro_test_gpu_vs_cpu.dir/tests/test_gpu_vs_cpu.cu.o
+[ 88%] Linking CXX executable hydro_test_grid_vs_cpu
+[ 94%] Linking CXX executable hydro_test_gpu_vs_cpu
+[ 94%] Built target hydro_test_gpu_vs_cpu
+[ 94%] Built target hydro_test_grid_vs_cpu
+[100%] Linking CXX executable hydro_bench_grid
+[100%] Built target hydro_bench_grid
+== ctest: ctest --test-dir build-cuda --output-on-failure --no-tests=error -V
+Internal ctest changing into directory: /content/h2/build-cuda
+UpdateCTestConfiguration  from :/content/h2/build-cuda/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/content/h2/build-cuda/DartConfiguration.tcl
+Test project /content/h2/build-cuda
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: config
+
+1: Test command: /content/h2/build-cuda/engine/hydro_test_config
+1: Working Directory: /content/h2/build-cuda/engine
+1: Test timeout computed to be: 10000000
+1/4 Test #1: config ...........................   Passed    0.00 sec
+test 2
+    Start 2: sph_cpu
+
+2: Test command: /content/h2/build-cuda/engine/hydro_test_sph_cpu
+2: Working Directory: /content/h2/build-cuda/engine
+2: Test timeout computed to be: 10000000
+2: interior density ratio = 1.0098
+2/4 Test #2: sph_cpu ..........................   Passed    0.23 sec
+test 3
+    Start 3: gpu_vs_cpu
+
+3: Test command: /content/h2/build-cuda/engine/hydro_test_gpu_vs_cpu
+3: Working Directory: /content/h2/build-cuda/engine
+3: Test timeout computed to be: 10000000
+3: n=1728 naive CUDA vs CPU reference
+3:   rho  worst score 9.181e-05 at i=1691 (got 654.822998 ref 654.823059; rtol 1e-03 atol 1e-02)
+3:   ax   worst score 5.713e-03 at i=1415 (got 0.00636409782 ref 0.00636470551; rtol 1e-03 atol 1e-04)
+3:   ay   worst score 9.696e-05 at i=1280 (got -9.73563194 ref -9.73563099; rtol 1e-03 atol 1e-04)
+3:   az   worst score 5.077e-03 at i=1269 (got 1.99638453e-06 ref 1.48868003e-06; rtol 1e-03 atol 1e-04)
+3: PASS (worst score 5.713e-03, pass if < 1)
+3/4 Test #3: gpu_vs_cpu .......................   Passed    0.42 sec
+test 4
+    Start 4: grid_vs_cpu
+
+4: Test command: /content/h2/build-cuda/engine/hydro_test_grid_vs_cpu
+4: Working Directory: /content/h2/build-cuda/engine
+4: Test timeout computed to be: 10000000
+4: n=8000 grid vs CPU reference:
+4:   rho  worst score 1.836e-04 at i=1980 (got 654.823547 ref 654.823669; rtol 1e-03 atol 1e-02)
+4:   ax   worst score 5.446e-03 at i=5099 (got 0.00138281961 ref 0.00138337177; rtol 1e-03 atol 1e-04)
+4:   ay   worst score 9.696e-05 at i=4370 (got -9.73534489 ref -9.73534393; rtol 1e-03 atol 1e-04)
+4:   az   worst score 6.077e-03 at i=3410 (got 2.09642008e-06 ref 1.48868003e-06; rtol 1e-03 atol 1e-04)
+4: grid vs naive CUDA:
+4:   rho  worst score 1.836e-04 at i=1980 (got 654.823547 ref 654.823669; rtol 1e-03 atol 1e-02)
+4:   ax   worst score 5.744e-03 at i=3787 (got -0.00187115255 ref -0.00187056744; rtol 1e-03 atol 1e-04)
+4:   ay   worst score 9.696e-05 at i=5170 (got -9.73534489 ref -9.73534584; rtol 1e-03 atol 1e-04)
+4:   az   worst score 7.834e-03 at i=3261 (got 1.72582691e-06 ref 9.42411702e-07; rtol 1e-03 atol 1e-04)
+4: PASS (scores 6.077e-03 / 7.834e-03, pass if < 1)
+4/4 Test #4: grid_vs_cpu ......................   Passed    0.59 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   1.24 sec
+== bench grid vs naive -> bench/results/grid_vs_naive-20261215-164100.csv
+GPU: Tesla T4 (cc 7.5), iters=20 (median of timed iterations, 3 warmup)
+gpu,n,solver,median_fields_ms,hash_ms,sort_ms,reorder_ms,cells_ms,density_ms,force_ms
+"Tesla T4",4096,naive,0.8090,,,,,0.2786,0.5317
+"Tesla T4",4096,grid,0.2414,0.0061,0.0567,0.0071,0.0102,0.0344,0.1266
+"Tesla T4",15625,naive,4.1390,,,,,1.7756,2.3616
+"Tesla T4",15625,grid,0.3463,0.0061,0.1411,0.0076,0.0102,0.0452,0.1367
+"Tesla T4",65536,naive,41.2326,,,,,19.6511,21.5818
+"Tesla T4",65536,grid,0.5816,0.0066,0.1434,0.0165,0.0117,0.1159,0.2869
+"Tesla T4",262144,grid,1.5464,0.0250,0.3625,0.0860,0.0164,0.3091,0.7441
+"Tesla T4",1048576,grid,6.0693,0.0884,0.8109,0.3102,0.0427,1.4635,3.3458
+RESULT: OK
