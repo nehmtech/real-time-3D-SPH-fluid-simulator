@@ -15,6 +15,8 @@ GPU-programming portfolio project. MIT licensed.
 | Changes after `f12e237` (exact lattice, input validation, leak-safe CUDA constructors, exact-cube benchmark) | **Not yet compiled or run** | TODO: `bash bench/run_gpu_checks.sh` |
 | CI (GitHub Actions) | Configured; **not confirmed running** (account billing lock at last check) | see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) |
 | Benchmarks | Grid vs naive, one GPU | [Results](#results) |
+| Wire format v1 (`docs/protocol.md`): TypeScript codec + control-message validation | **Tested** (8 tests, `cd web && npm test`) | golden file `engine/tests/data/frame_v1.bin` |
+| Wire format v1: C++ codec (`engine/src/wire_format.cpp`) | Written, **not yet compiled or run** | `ctest -R wire_format` must reproduce the TypeScript golden bytes |
 | Server, WebGPU client, shaders, Wasm | Not started | roadmap below |
 
 ## What it will be
@@ -32,9 +34,9 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ctest --test-dir build --output-on-failure --no-tests=error
 ```
-Expected: 2 tests (`config`, `sph_cpu`) pass.
+Expected: 3 tests (`config`, `sph_cpu`, `wire_format`) pass.
 
-Web client: `cd web && npm install && npm run build`.
+Web client: `cd web && npm install && npm run build && npm test` (Node 22+).
 
 CUDA build + GPU tests + benchmark (needs an NVIDIA GPU and CUDA Toolkit 12.x or 13.x):
 ```

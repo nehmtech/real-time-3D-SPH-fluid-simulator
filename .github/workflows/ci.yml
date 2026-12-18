@@ -13,10 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - run: npm install
         working-directory: web
       - run: npm run build
+        working-directory: web
+      - run: npm test
         working-directory: web
   # TODO(milestone 6): shader compile job (glslang -> SPIR-V -> naga -> WGSL)
   cuda-compile:

@@ -1,6 +1,6 @@
 # hydro_core: renderer-independent simulation core (CPU reference lives here;
 # CUDA backend is added in Milestone 2 behind HYDRO_BUILD_CUDA).
-add_library(hydro_core src/config.cpp src/particles.cpp src/sph_cpu.cpp)
+add_library(hydro_core src/config.cpp src/particles.cpp src/sph_cpu.cpp src/wire_format.cpp)
 add_library(hydro::core ALIAS hydro_core)
 target_include_directories(hydro_core PUBLIC include)
 target_compile_features(hydro_core PUBLIC cxx_std_17)
@@ -15,6 +15,11 @@ if(HYDRO_BUILD_TESTS)
   add_executable(hydro_test_sph_cpu tests/test_sph_cpu.cpp)
   target_link_libraries(hydro_test_sph_cpu PRIVATE hydro::core)
   add_test(NAME sph_cpu COMMAND hydro_test_sph_cpu)
+
+  add_executable(hydro_test_wire_format tests/test_wire_format.cpp)
+  target_link_libraries(hydro_test_wire_format PRIVATE hydro::core)
+  add_test(NAME wire_format
+           COMMAND hydro_test_wire_format ${CMAKE_CURRENT_SOURCE_DIR}/tests/data/frame_v1.bin)
 endif()
 
 if(HYDRO_BUILD_CUDA)
