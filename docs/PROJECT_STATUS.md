@@ -45,8 +45,15 @@ COMPLETED (as of 2026-12-15):
   TypeScript codec + control-message validation tested (8 tests, Node 22); C++ codec
   written, NOT yet compiled; both are checked against one shared golden frame.
 
+- Milestones 5 and 7, browser side: WebGPU point renderer, orbit camera, telemetry HUD, replay
+  mode (recorded 120-frame file), browser-only SPH in WGSL compute, GPU dequantize/interpolate
+  and frustum-culling passes with indirect draw. 24 tests pass, including WGSL-vs-CPU checks
+  run on a real GPU through Dawn, and a real-Chrome smoke test. See docs/web-client.md.
+  Measured here: Intel UHD 620, 30-54 FPS; the 60 FPS target is NOT yet demonstrated.
+
 NOT DONE YET: server, pinned memory, CUDA streams
-(rest of M4), WebGPU client (M5), GLSL->WGSL + screen-space rendering (M6), interpolation/
+(rest of M4), live-mode end-to-end test, screen-space fluid rendering and the
+GLSL->SPIR-V->WGSL pipeline (M6), WebGPU client (M5), GLSL->WGSL + screen-space rendering (M6), interpolation/
 culling/replay/browser SPH fallback (M7), profiling-driven optimization (M8),
 Wasm bridge + native viewer (M9), README polish/results/deploy (M10).
 
@@ -71,6 +78,9 @@ bench/results/grid_vs_naive-20261215-164100.csv
 | Changes after `f12e237` (index-based `make_block`, `validate_inputs`, throwing `CUDA_CHECK`, leak-safe constructors, exact-cube benchmark) | **Written but not compiled or run** - TODO: `bash bench/run_gpu_checks.sh` and commit the new log |
 | Wire format: TypeScript codec | **Pass** - `cd web && npm test`, 8/8, Node 22.14 |
 | Wire format: C++ codec + `wire_format` test | Written, **not compiled** (no compiler on the dev machine). TODO: `ctest --test-dir build -R wire_format` - must reproduce `engine/tests/data/frame_v1.bin` byte for byte |
+| Web client (replay, browser SPH, interpolation, culling, HUD) | **Pass** - `cd web && npm test` 24/24 (WGSL SPH vs CPU reference on a real GPU via Dawn; interpolation 3.6e-7; culling identical sets); `npm run smoke` in real Chrome, no console errors |
+| Web client on a discrete GPU / 60 FPS target | **Not measured** (only an Intel UHD 620 is available here) |
+| Web client live mode | **Untested end to end** (no server yet) |
 | Windows / MSVC CUDA build (`run_gpu_checks.ps1`) | **Not run** |
 
 ## Milestone log
@@ -81,4 +91,7 @@ bench/results/grid_vs_naive-20261215-164100.csv
 | 2 | CPU reference + CUDA naive + comparison test | Done, verified on a Tesla T4 |
 | 3 | Spatial hash + sort + benchmark | Tests and benchmark pass on a Tesla T4; code review pending |
 | 4 | Wire format, server, pinned memory, CUDA streams | Wire format done (TS tested, C++ unrun); server/streams not started |
-| 5–10 | WebGPU client, GLSL→WGSL + screen-space rendering, interpolation/culling/replay/browser SPH, profiling-driven optimization, Wasm + native viewer, polish | Not started |
+| 5 | WebGPU client: points, camera, telemetry | Done (live mode awaits the server) |
+| 6 | GLSL→SPIR-V→WGSL + screen-space fluid rendering | Not started |
+| 7 | Interpolation, culling, replay, browser SPH fallback | Done |
+| 8–10 | Profiling-driven optimization, Wasm + native viewer, polish | Not started |

@@ -17,7 +17,11 @@ GPU-programming portfolio project. MIT licensed.
 | Benchmarks | Grid vs naive, one GPU | [Results](#results) |
 | Wire format v1 (`docs/protocol.md`): TypeScript codec + control-message validation | **Tested** (8 tests, `cd web && npm test`) | golden file `engine/tests/data/frame_v1.bin` |
 | Wire format v1: C++ codec (`engine/src/wire_format.cpp`) | Written, **not yet compiled or run** | `ctest -R wire_format` must reproduce the TypeScript golden bytes |
-| Server, WebGPU client, shaders, Wasm | Not started | roadmap below |
+| Web client: WebGPU renderer, orbit camera, telemetry HUD, replay mode, browser-only SPH (WGSL compute), GPU interpolation + culling | **Tested** (24 tests incl. GPU-vs-CPU; real-Chrome smoke test) | [docs/web-client.md](docs/web-client.md), [smoke log](bench/results/web-smoke-20261218.txt) |
+| Web client: live mode (WebSocket to the CUDA server) | Client written; **no server exists yet, untested end to end** | roadmap |
+| CUDA server, screen-space fluid rendering, GLSL->WGSL pipeline, Wasm, native viewer | Not started | roadmap below |
+
+![Browser SPH mode](docs/images/web-browser-sim.png)
 
 ## What it will be
 - `engine/` — SPH simulation core, independent of any renderer (CPU reference + CUDA).
@@ -36,7 +40,9 @@ ctest --test-dir build --output-on-failure --no-tests=error
 ```
 Expected: 3 tests (`config`, `sph_cpu`, `wire_format`) pass.
 
-Web client: `cd web && npm install && npm run build && npm test` (Node 22+).
+Web client (Node 22+, Chrome/Edge with WebGPU): `cd web && npm install && npm run dev` to run it,
+`npm run build && npm test` to verify. The default replay mode needs no server. Details and
+measured numbers: [docs/web-client.md](docs/web-client.md).
 
 CUDA build + GPU tests + benchmark (needs an NVIDIA GPU and CUDA Toolkit 12.x or 13.x):
 ```

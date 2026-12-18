@@ -4,12 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && echo build-ok",
+    "build": "tsc --noEmit && vite build",
     "lint": "tsc --noEmit",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/*.test.ts\""
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/*.test.ts\"",
+    "dev": "vite",
+    "preview": "vite preview",
+    "replay": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/make_replay.ts",
+    "smoke": "node --experimental-strip-types --disable-warning=ExperimentalWarning tools/smoke.ts"
   },
   "devDependencies": {
     "@webgpu/types": "^0.1.40",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vite": "^8.4.4",
+    "webgpu": "^0.6.2"
   }
 }

@@ -1,0 +1,29 @@
+== web smoke test (tools/smoke.ts), 2026-12-18T08:56:55+03:00
+== git: 3469aa7 (+ uncommitted web client changes)
+== machine: Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz, Intel(R) UHD Graphics 620, Windows 11
+== browser: headless Chrome Google Chrome 159.0.8154.107 , WebGPU adapter: intel gen-9 (integrated)
+== note: headless, 1258x566 viewport, integrated GPU. NOT a 60 FPS claim; see docs/web-client.md
+[replay mode]
+    mode        replay (recorded, no server)  (120 recorded frames)
+    render      42.2 FPS  (23.69 ms/frame)
+    particles   3,750   visible 3,750   culled 0
+    source      30.0 frames/s
+    server sim  n/a  [hash+sort n/a, density n/a, force n/a]
+    network     n/a
+  PASS: HUD shows the replay's 3,750 particles
+  PASS: frustum culling reports a non-zero visible count
+  PASS: replay source rate is shown (30 frames/s, from the file header)
+  PASS: FPS (42.2) is consistent with frame time (23.69 ms)
+  screenshot: C:\Users\admn\AppData\Local\Temp\hydrogpu-smoke\replay.png
+  PASS: canvas has a real size (1258x566)
+[browser SPH mode]
+    mode        browser SPH (WebGPU compute)  (running on this GPU)
+    render      30.1 FPS  (33.21 ms/frame)
+    particles   8,625   visible 8,625   culled 0
+    source      n/a
+    network     n/a
+    browser sim 8 substeps/frame (GPU time not measured)
+  PASS: browser SPH produces particles
+  screenshot: C:\Users\admn\AppData\Local\Temp\hydrogpu-smoke\sim.png
+[console]
+  PASS: no console errors or uncaught exceptions

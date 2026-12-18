@@ -92,8 +92,7 @@ export function encodeFrame(
   return buf;
 }
 
-/** Decode and validate one frame; throws ProtocolError on any inconsistency. */
-export function decodeFrame(buf: ArrayBuffer): DecodedFrame {
+function readHeader(buf: ArrayBuffer): FrameHeader {
   if (buf.byteLength < HEADER_SIZE) throw new ProtocolError("message shorter than header");
   const dv = new DataView(buf);
   if (dv.getUint32(0, true) !== MAGIC) throw new ProtocolError("bad magic");
@@ -102,7 +101,7 @@ export function decodeFrame(buf: ArrayBuffer): DecodedFrame {
   const n = dv.getUint32(12, true);
   if (buf.byteLength !== frameSize(n, flags)) throw new ProtocolError("length does not match header");
   const f = (o: number) => dv.getFloat32(o, true);
-  const header: FrameHeader = {
+  return {
     frameId: dv.getUint32(8, true),
     particleCount: n,
     domainMin: [f(16), f(20), f(24)],
@@ -110,13 +109,37 @@ export function decodeFrame(buf: ArrayBuffer): DecodedFrame {
     simMs: f(40), sortMs: f(44), densityMs: f(48), forceMs: f(52), maxSpeed: f(56),
     flags,
   };
+}
+
+/** A validated frame whose quantized payload is exposed without copying (for GPU upload). */
+export interface FrameView {
+  header: FrameHeader;
+  positions: Uint8Array; // 6*N bytes: u16 x,y,z per particle
+  speeds: Uint8Array | null; // N bytes
+}
+
+export function viewFrame(buf: ArrayBuffer): FrameView {
+  const header = readHeader(buf);
+  const n = header.particleCount;
+  return {
+    header,
+    positions: new Uint8Array(buf, HEADER_SIZE, 6 * n),
+    speeds: header.flags & FLAG_HAS_SPEED ? new Uint8Array(buf, HEADER_SIZE + 6 * n, n) : null,
+  };
+}
+
+/** Decode and validate one frame; throws ProtocolError on any inconsistency. */
+export function decodeFrame(buf: ArrayBuffer): DecodedFrame {
+  const header = readHeader(buf);
+  const dv = new DataView(buf);
+  const n = header.particleCount;
   const positions = new Float32Array(3 * n);
   for (let i = 0; i < n; ++i)
     for (let d = 0; d < 3; ++d)
       positions[3 * i + d] = dequantizePos(
         dv.getUint16(HEADER_SIZE + 6 * i + 2 * d, true), header.domainMin[d], header.domainMax[d]);
   let speeds: Float32Array | null = null;
-  if (flags & FLAG_HAS_SPEED) {
+  if (header.flags & FLAG_HAS_SPEED) {
     speeds = new Float32Array(n);
     const base = HEADER_SIZE + 6 * n;
     for (let i = 0; i < n; ++i) speeds[i] = dequantizeSpeed(dv.getUint8(base + i), header.maxSpeed);
@@ -160,4 +183,17 @@ export function parseControl(text: string): ControlMessage | null {
     default:
       return null;
   }
+}
+
+/** JSON text for the wire (snake_case, as documented in docs/protocol.md). */
+export function serializeControl(m: ControlMessage): string {
+  if (m.type === "params") {
+    const o: Record<string, unknown> = { type: "params" };
+    if (m.viscosity !== undefined) o.viscosity = m.viscosity;
+    if (m.stiffness !== undefined) o.stiffness = m.stiffness;
+    if (m.restDensity !== undefined) o.rest_density = m.restDensity;
+    if (m.gravity !== undefined) o.gravity = m.gravity;
+    return JSON.stringify(o);
+  }
+  return JSON.stringify(m);
 }

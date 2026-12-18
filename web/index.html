@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HydroGPU - real-time SPH fluid</title>
+  <link rel="icon" href="data:," />
+  <style>
+    html, body { margin: 0; height: 100%; background: #0a0d12; color: #d7e3f4; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; overflow: hidden; }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #hud { position: fixed; left: 12px; top: 12px; margin: 0; padding: 8px 10px; background: rgba(8,12,18,.72); border: 1px solid #243246; border-radius: 6px; white-space: pre; pointer-events: none; }
+    #controls { position: fixed; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; background: rgba(8,12,18,.72); border: 1px solid #243246; border-radius: 6px; width: 250px; }
+    [hidden] { display: none !important; }
+    #controls label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    #controls input, #controls select, #controls button { font: inherit; color: inherit; background: #121a26; border: 1px solid #2d3d55; border-radius: 4px; padding: 3px 6px; }
+    #controls button { cursor: pointer; }
+    #help { color: #7f93ad; font-size: 12px; }
+    #msg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <pre id="hud"></pre>
+  <div id="controls">
+    <label>mode
+      <select id="mode">
+        <option value="replay">replay (no server)</option>
+        <option value="sim">browser SPH (WebGPU compute)</option>
+        <option value="live">live CUDA server</option>
+      </select>
+    </label>
+    <label id="urlrow" hidden>server <input id="url" value="ws://localhost:8765" size="18" /></label>
+    <label id="subrow" hidden>substeps <input id="substeps" type="range" min="1" max="24" value="8" /></label>
+    <div><button id="pause">pause</button> <button id="reset">reset</button></div>
+    <div id="help">drag: orbit &middot; wheel: zoom<br />shift+drag: push the fluid (browser SPH and live modes)</div>
+  </div>
+  <div id="msg"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
